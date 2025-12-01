@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浴缸定制工程图 (最终交付版)</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body { font-family: 'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif; background-color: #f4f4f9; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 60px; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+        h2 { color: #333; margin-bottom: 5px; }
+        .subtitle { font-size: 14px; color: #666; margin-bottom: 20px; }
+        .container { display: flex; flex-wrap: wrap; gap: 20px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); max-width: 1350px; width: 100%; }
+        .controls { flex: 1; min-width: 340px; padding-right: 20px; border-right: 1px solid #eee; display: flex; flex-direction: column; }
+        .canvas-area { flex: 2.2; display: flex; flex-direction: column; align-items: center; background-color: #fafafa; border: 1px solid #e0e0e0; padding: 10px; overflow: auto; max-height: 95vh; }
+        canvas { background-color: #fff; width: 100%; max-width: 900px; height: auto; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .section-title { font-size: 15px; font-weight: 700; color: #1565C0; margin-top: 15px; margin-bottom: 8px; border-bottom: 2px solid #e3f2fd; padding-bottom: 4px; }
+        .input-row { display: flex; gap: 10px; margin-bottom: 8px; align-items: center; }
+        .input-group { flex: 1; }
+        label { display: block; margin-bottom: 4px; font-weight: 600; color: #555; font-size: 12px; }
+        input[type="number"], select { width: 100%; padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
+        input:focus, select:focus { border-color: #2196F3; outline: none; }
+        input.error-border { border-color: #d32f2f; background-color: #ffebee; }
+        .error-msg { color: #d32f2f; font-size: 12px; margin-top: 1px; min-height: 16px; font-weight: bold; }
+        .checkbox-group { display: flex; gap: 15px; flex-wrap: wrap; font-size: 13px; color: #444; padding: 5px 0; }
+        .checkbox-item { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        .info-box { background-color: #e3f2fd; border-left: 4px solid #2196F3; padding: 10px; margin-top: auto; font-size: 12px; color: #1565c0; line-height: 1.6; }
+        .mold-badge { display: inline-block; background: #eee; padding: 2px 6px; border-radius: 4px; font-size: 11px; color: #333; margin-top: 4px; }
+        .btn-export { margin-top: 15px; padding: 12px 24px; background-color: #2e7d32; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; transition: background 0.3s; display: flex; align-items: center; gap: 8px; }
+        .btn-export:hover { background-color: #1b5e20; }
+        .footer { margin-top: 30px; font-size: 14px; color: #888; font-weight: 600; border-top: 1px solid #ddd; padding-top: 10px; width: 100%; text-align: center; }
+        .hint { color:#666; font-size:11px; margin-top:2px; }
+    </style>
+    <script>
+    // 防调试保护层
+    document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('keydown',e=>{if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&(e.key==='I'||e.key==='J'))||(e.ctrlKey&&e.key==='U'))e.preventDefault()});
+    </script>
+</head>
+<body>
+
+    <h2>日丰定制浴缸生产图预览</h2>
+    <div class="subtitle">长宽高定制 / 切角定制 / 活动座定制 </div>
+
+    <div class="container">
+        <div class="controls">
+            <div class="section-title">1. 长度 L (1000 - 1700mm)</div>
+            <div class="input-row">
+                <div class="input-group"><label>总长度</label><input type="number" id="length" value="1500" min="1000" max="1700" step="1"><div id="hint-mold" class="mold-badge">匹配模具: -</div></div>
+            </div>
+            <div class="input-row">
+                <div class="input-group"><label>左边距 (25-75mm)</label><input type="number" id="rim-left" value="45.0" step="0.1"></div>
+                <div class="input-group"><label>右边距 (自动)</label><input type="number" id="rim-right" value="55.0" step="0.1" readonly style="background:#f5f5f5; color:#777"></div>
+            </div>
+            <div id="err-length" class="error-msg"></div>
+
+            <div class="section-title">2. 宽度 W (700 - 800mm)</div>
+            <div class="input-row">
+                <div class="input-group"><label>总宽度</label><input type="number" id="width" value="800" min="700" max="800" step="1"></div>
+            </div>
+            <div class="input-row">
+                <div class="input-group"><label>上边距 (25-75mm)</label><input type="number" id="rim-top" value="75.0" step="0.1"></div>
+                <div class="input-group"><label>下边距 (自动)</label><input type="number" id="rim-bottom" value="75.0" step="0.1" readonly style="background:#f5f5f5; color:#777"></div>
+            </div>
+            <div id="err-width" class="error-msg"></div>
+
+            <div class="section-title">3. 高度 H (640 - 680mm)</div>
+            <div class="input-row">
+                <div class="input-group"><label>总高度</label><input type="number" id="height" value="680" min="640" max="680" step="1"></div>
+            </div>
+            <div id="err-height" class="error-msg"></div>
+
+            <div class="section-title">4. 切角定制 (Cutout)</div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>切角位置</label>
+                    <select id="cut-pos">
+                        <option value="none">无切角</option>
+                        <option value="TL" selected>A: 左上角 (Top-Left)</option>
+                        <option value="BL">B: 左下角 (Bottom-Left)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-row" id="cut-dims">
+                <div class="input-group"><label>切角长 X (>75mm)</label><input type="number" id="cut-x" value="400" step="1"></div>
+                <div class="input-group"><label>切角宽 Y (>75mm)</label><input type="number" id="cut-y" value="250" step="1"></div>
+            </div>
+
+            <div class="section-title">5. 结构配置 (Structure)</div>
+            <div class="checkbox-group">
+                <label class="checkbox-item"><input type="checkbox" id="sk-top"> 上裙</label>
+                <label class="checkbox-item"><input type="checkbox" id="sk-bottom" checked> 下裙</label>
+                <label class="checkbox-item"><input type="checkbox" id="sk-left"> 左裙</label>
+                <label class="checkbox-item"><input type="checkbox" id="sk-right"> 右裙</label>
+            </div>
+            <div class="checkbox-group" style="border-top:1px solid #eee; padding-top:10px; margin-top:5px;">
+                <label class="checkbox-item" style="color:#d32f2f; font-weight:bold;">
+                    <input type="checkbox" id="seat-active"> 增加活动卡座 (Removable Seat)
+                </label>
+            </div>
+            <div class="hint">* 卡座离底150mm，定制卡座默认带亚克力座板</div>
+
+            <div class="info-box">
+                <strong>模具逻辑说明：</strong><br>
+                • 默认模具边宽： 75.0mm<br>
+                • 内缸R角： 标准R40，切角L型转角R10<br>
+                • 斜度： ≥1300mm模具右侧斜度117mm<br>
+                • 卡座： 150mm高
+            </div>
+        </div>
+
+        <div class="canvas-area">
+            <canvas id="bathCanvas" width="2400" height="8000"></canvas>
+            <button class="btn-export" onclick="window.app.exportPDF()">📥 导出生产图纸预览 PDF</button>
+        </div>
+    </div>
+
+    <div class="footer">开发者：尤文</div>
+
+<script>
+(function(window){
+    // === 1. 系统常量 ===
+    const STANDARDS = [1100, 1200, 1300, 1400, 1500, 1600, 1700];
+    const STD_WIDTH = 800; const MOLD_RIM = 75.0; const INNER_DEPTH = 550;
+    const R_STD = 40; const R_L = 10; const DRAIN_R = 40; 
+    const SEAT_LEN = 240; const SEAT_H = 150; const SEAT_PRO = 30; const SEAT_WALL_OFFSET = 49; 
+    const OFFSET_W = 67.5; const OFFSET_L_LEFT = 58; const OFFSET_L_RIGHT_SMALL = 58; const OFFSET_L_RIGHT_LARGE = 117;
+
+    const canvas = document.getElementById('bathCanvas');
+    const ctx = canvas.getContext('2d');
+    const CTX_SCALE = 3; 
+    const DRAW_SCALE = 0.25; 
+    const FONT_SIZE_DIM = "10px"; 
+    const FONT_SIZE_LABEL = "10px";
+    const FONT_SIZE_TITLE = "22px";
+    const FONT_SIZE_NOTE_BODY = "16px";
+
+    let lastDrawY = 0;
+    let pageSplitY = 0; // 新增：记录分页位置的坐标
+
+    const ui = {
+        l: document.getElementById('length'), rl: document.getElementById('rim-left'), rr: document.getElementById('rim-right'),
+        w: document.getElementById('width'), rt: document.getElementById('rim-top'), rb: document.getElementById('rim-bottom'),
+        h: document.getElementById('height'), cutPos: document.getElementById('cut-pos'), cutX: document.getElementById('cut-x'), cutY: document.getElementById('cut-y'),
+        cutDiv: document.getElementById('cut-dims'), skT: document.getElementById('sk-top'), skB: document.getElementById('sk-bottom'), skL: document.getElementById('sk-left'), skR: document.getElementById('sk-right'),
+        seatActive: document.getElementById('seat-active'), hintMold: document.getElementById('hint-mold'), errL: document.getElementById('err-length'), errW: document.getElementById('err-width'), errH: document.getElementById('err-height')
+    };
+
+    const fmt = (num) => parseFloat(num.toFixed(1));
+    function getBaseMold(len) { return STANDARDS.find(s => s >= len) || null; }
+    function getInnerLength(baseLen) { return baseLen - (MOLD_RIM * 2); }
+    function getInnerWidth() { return STD_WIDTH - (MOLD_RIM * 2); }
+
+    function updateRightRim() {
+        const targetL = parseFloat(ui.l.value) || 0; const baseL = getBaseMold(targetL);
+        if(baseL) { const innerL = getInnerLength(baseL); const rL = parseFloat(ui.rl.value) || 0; ui.rr.value = fmt(targetL - innerL - rL); ui.hintMold.textContent = `匹配模具: ${baseL}mm`; }
+    }
+    function updateBottomRim() {
+        const targetW = parseFloat(ui.w.value) || 0; const innerW = getInnerWidth(); const rT = parseFloat(ui.rt.value) || 0; ui.rb.value = fmt(targetW - innerW - rT);
+    }
+    function resetLengthMargins() {
+        const targetL = parseFloat(ui.l.value) || 0; const baseL = getBaseMold(targetL);
+        if(baseL) { const diff = targetL - getInnerLength(baseL); ui.rl.value = fmt(diff/2); ui.rr.value = fmt(diff - parseFloat(ui.rl.value)); }
+    }
+    function resetWidthMargins() {
+        const targetW = parseFloat(ui.w.value) || 0; const diffW = targetW - getInnerWidth(); ui.rt.value = fmt(diffW/2); ui.rb.value = fmt(diffW - parseFloat(ui.rt.value));
+    }
+
+    ui.l.addEventListener('input', () => { resetLengthMargins(); draw(); });
+    ui.w.addEventListener('input', () => { resetWidthMargins(); draw(); });
+    ui.rl.addEventListener('input', () => { updateRightRim(); draw(); });
+    ui.rt.addEventListener('input', () => { updateBottomRim(); draw(); });
+    ui.h.addEventListener('input', draw);
+    ui.cutPos.addEventListener('change', () => { ui.cutDiv.style.display = ui.cutPos.value === 'none' ? 'none' : 'flex'; draw(); });
+    ui.cutX.addEventListener('input', draw); ui.cutY.addEventListener('input', draw);
+    ui.seatActive.addEventListener('change', draw);
+    [ui.skT, ui.skB, ui.skL, ui.skR].forEach(el => el.addEventListener('change', draw));
+
+    function calculate() {
+        let valid = true;
+        const d = { target: {}, base: {}, rims: {}, cut: {}, skirts: {}, seat: {} };
+        d.target.l = parseFloat(ui.l.value) || 0; d.target.w = parseFloat(ui.w.value) || 0; d.target.h = parseFloat(ui.h.value) || 0;
+        d.rims.left = parseFloat(ui.rl.value) || 0; d.rims.right = parseFloat(ui.rr.value) || 0;
+        d.rims.top = parseFloat(ui.rt.value) || 0; d.rims.bottom = parseFloat(ui.rb.value) || 0;
+        d.base.l = getBaseMold(d.target.l);
+
+        if (!d.base.l) { ui.errL.textContent = "长度超限"; valid = false; } else {
+            if (d.rims.left < 25 || d.rims.left > 75 || d.rims.right < 25 || d.rims.right > 75) {
+                ui.errL.textContent = "边距需25-75mm"; ui.rl.classList.add('error-border'); ui.rr.classList.add('error-border'); valid = false;
+            } else { ui.errL.textContent = ""; ui.rl.classList.remove('error-border'); ui.rr.classList.remove('error-border'); }
+        }
+        if (d.target.w < 700 || d.target.w > 800) { ui.errW.textContent = "宽度限700-800"; valid = false; } else {
+            if (d.rims.top < 25 || d.rims.top > 75 || d.rims.bottom < 25 || d.rims.bottom > 75) {
+                ui.errW.textContent = "边距需25-75mm"; ui.rt.classList.add('error-border'); ui.rb.classList.add('error-border'); valid = false;
+            } else { ui.errW.textContent = ""; ui.rt.classList.remove('error-border'); ui.rb.classList.remove('error-border'); }
+        }
+        if (d.target.h < 640 || d.target.h > 680) { ui.errH.textContent = "高度限640-680"; valid = false; } else ui.errH.textContent = "";
+
+        d.cut.pos = ui.cutPos.value; d.cut.x = parseFloat(ui.cutX.value) || 0; d.cut.y = parseFloat(ui.cutY.value) || 0;
+        if (d.cut.pos === 'TL') d.cut.rim = Math.min(d.rims.left, d.rims.top);
+        else if (d.cut.pos === 'BL') d.cut.rim = Math.min(d.rims.left, d.rims.bottom);
+        else d.cut.rim = 0;
+
+        d.skirts = { top: ui.skT.checked, bottom: ui.skB.checked, left: ui.skL.checked, right: ui.skR.checked };
+        d.seat = { active: ui.seatActive.checked };
+        d.floorGap = d.target.h - INNER_DEPTH;
+        d.offRight = (d.base.l >= 1300) ? OFFSET_L_RIGHT_LARGE : OFFSET_L_RIGHT_SMALL;
+        d.offsets = { left: OFFSET_L_LEFT, right: d.offRight, w: OFFSET_W };
+
+        if (!valid) return null;
+        return d;
+    }
+
+    function draw() {
+        const d = calculate();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        if (!d) return;
+
+        ctx.save();
+        ctx.scale(CTX_SCALE, CTX_SCALE);
+
+        const padX = 40;
+        let curY = 40;
+        const canvasVirtualWidth = canvas.width / CTX_SCALE;
+
+        // === 1. 俯视图 (Top View) ===
+        drawTitle("俯视图 (Top View)", padX, curY);
+        curY += 90; // 保持90偏移
+
+        const drawL = d.target.l * DRAW_SCALE;
+        const drawW = d.target.w * DRAW_SCALE;
+        const startX = (canvasVirtualWidth - drawL) / 2;
+        const cX = d.cut.x * DRAW_SCALE;
+        const cY = d.cut.y * DRAW_SCALE;
+        
+        let outPts = [{x: startX, y: curY}, {x: startX + drawL, y: curY}, {x: startX + drawL, y: curY + drawW}, {x: startX, y: curY + drawW}];
+        let outerPoly = []; 
+        if (d.cut.pos === 'TL') outerPoly = [{x: startX + cX, y: curY}, outPts[1], outPts[2], outPts[3], {x: startX, y: curY + cY}, {x: startX + cX, y: curY + cY}];
+        else if (d.cut.pos === 'BL') outerPoly = [outPts[0], outPts[1], outPts[2], {x: startX + cX, y: curY + drawW}, {x: startX + cX, y: curY + drawW - cY}, {x: startX, y: curY + drawW - cY}];
+        else outerPoly = outPts;
+
+        ctx.beginPath();
+        drawPolyWithSkirts(ctx, outerPoly, d.skirts, d.cut.pos);
+        
+        const rL = d.rims.left * DRAW_SCALE; const rR = d.rims.right * DRAW_SCALE;
+        const rT = d.rims.top * DRAW_SCALE; const rB = d.rims.bottom * DRAW_SCALE;
+        const rCut = d.cut.rim * DRAW_SCALE;
+        const rStd = R_STD * DRAW_SCALE; const rSmall = R_L * DRAW_SCALE;
+        
+        let innerTopPoly = []; let radiiTop = []; 
+        if (d.cut.pos === 'TL') {
+            innerTopPoly = [{x: startX + cX + rCut, y: curY + rT}, {x: startX + drawL - rR, y: curY + rT}, {x: startX + drawL - rR, y: curY + drawW - rB}, {x: startX + rL, y: curY + drawW - rB}, {x: startX + rL, y: curY + cY + rCut}, {x: startX + cX + rCut, y: curY + cY + rCut}];
+            radiiTop = [rSmall, rStd, rStd, rStd, rSmall, rSmall];
+        } else if (d.cut.pos === 'BL') {
+            innerTopPoly = [{x: startX + rL, y: curY + rT}, {x: startX + drawL - rR, y: curY + rT}, {x: startX + drawL - rR, y: curY + drawW - rB}, {x: startX + cX + rCut, y: curY + drawW - rB}, {x: startX + cX + rCut, y: curY + drawW - cY - rCut}, {x: startX + rL, y: curY + drawW - cY - rCut}];
+            radiiTop = [rStd, rStd, rStd, rSmall, rSmall, rSmall];
+        } else {
+            innerTopPoly = [{x: startX + rL, y: curY + rT}, {x: startX + drawL - rR, y: curY + rT}, {x: startX + drawL - rR, y: curY + drawW - rB}, {x: startX + rL, y: curY + drawW - rB}];
+            radiiTop = [rStd, rStd, rStd, rStd];
+        }
+        
+        ctx.strokeStyle = "#333"; ctx.lineWidth = 1.5; ctx.setLineDash([]);
+        drawLPathMultiR(ctx, innerTopPoly, radiiTop); 
+
+        const offL = d.offsets.left * DRAW_SCALE; const offR = d.offsets.right * DRAW_SCALE; const offW = d.offsets.w * DRAW_SCALE; 
+        let innerBotPoly = [];
+        if (d.cut.pos === 'TL') {
+            innerBotPoly = [{x: innerTopPoly[0].x + offL, y: innerTopPoly[0].y + offW}, {x: innerTopPoly[1].x - offR, y: innerTopPoly[1].y + offW}, {x: innerTopPoly[2].x - offR, y: innerTopPoly[2].y - offW}, {x: innerTopPoly[3].x + offL, y: innerTopPoly[3].y - offW}, {x: innerTopPoly[4].x + offL, y: innerTopPoly[4].y + offW}, {x: innerTopPoly[5].x + offL, y: innerTopPoly[5].y + offW}];
+        } else if (d.cut.pos === 'BL') {
+            innerBotPoly = [{x: innerTopPoly[0].x + offL, y: innerTopPoly[0].y + offW}, {x: innerTopPoly[1].x - offR, y: innerTopPoly[1].y + offW}, {x: innerTopPoly[2].x - offR, y: innerTopPoly[2].y - offW}, {x: innerTopPoly[3].x + offL, y: innerTopPoly[3].y - offW}, {x: innerTopPoly[4].x + offL, y: innerTopPoly[4].y - offW}, {x: innerTopPoly[5].x + offL, y: innerTopPoly[5].y - offW}];
+        } else {
+            innerBotPoly = [{x: innerTopPoly[0].x + offL, y: innerTopPoly[0].y + offW}, {x: innerTopPoly[1].x - offR, y: innerTopPoly[1].y + offW}, {x: innerTopPoly[2].x - offR, y: innerTopPoly[2].y - offW}, {x: innerTopPoly[3].x + offL, y: innerTopPoly[3].y - offW}];
+        }
+
+        ctx.strokeStyle = "#888"; ctx.lineWidth = 1;
+        drawLPathMultiR(ctx, innerBotPoly, radiiTop);
+        drawTangentConnectors(ctx, innerTopPoly, innerBotPoly, radiiTop);
+
+        const drainX = startX + drawL/2; const drainY = curY + drawW/2; const drainR = DRAIN_R * DRAW_SCALE;
+        ctx.beginPath(); ctx.arc(drainX, drainY, drainR, 0, Math.PI * 2);
+        ctx.strokeStyle = "#444"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(drainX - drainR/2, drainY); ctx.lineTo(drainX + drainR/2, drainY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(drainX, drainY - drainR/2); ctx.lineTo(drainX, drainY + drainR/2); ctx.stroke();
+
+        if (d.seat.active) {
+            ctx.save();
+            ctx.fillStyle = "#d32f2f"; ctx.strokeStyle = "#b71c1c";
+            const seatLen = SEAT_LEN * DRAW_SCALE; const seatPro = SEAT_PRO * DRAW_SCALE; const wallOffset = SEAT_WALL_OFFSET * DRAW_SCALE;
+            const topSeatY = curY + rT + wallOffset; const botSeatY = curY + drawW - rB - wallOffset; 
+            const offsetRight = wallOffset * (d.offRight / OFFSET_W); 
+            const seatOuterRightX = (startX + drawL - rR) - offsetRight; 
+            const seatInnerRightX = seatOuterRightX - seatPro; const seatInnerY = topSeatY + seatPro; const seatInnerBotY = botSeatY - seatPro;
+            const rInner = Math.max(0, rStd - seatPro); 
+
+            ctx.beginPath(); ctx.moveTo(seatOuterRightX - seatLen, topSeatY); ctx.lineTo(seatOuterRightX - rStd, topSeatY); 
+            ctx.quadraticCurveTo(seatOuterRightX, topSeatY, seatOuterRightX, topSeatY + rStd);
+            ctx.lineTo(seatInnerRightX, topSeatY + rStd); 
+            ctx.quadraticCurveTo(seatInnerRightX, seatInnerY, seatInnerRightX - rInner, seatInnerY); 
+            ctx.lineTo(seatOuterRightX - seatLen, seatInnerY); 
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.beginPath(); ctx.moveTo(seatOuterRightX - seatLen, botSeatY); ctx.lineTo(seatOuterRightX - rStd, botSeatY);
+            ctx.quadraticCurveTo(seatOuterRightX, botSeatY, seatOuterRightX, botSeatY - rStd);
+            ctx.lineTo(seatInnerRightX, botSeatY - rStd);
+            ctx.quadraticCurveTo(seatInnerRightX, seatInnerBotY, seatInnerRightX - rInner, seatInnerBotY);
+            ctx.lineTo(seatOuterRightX - seatLen, seatInnerBotY);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // 底部交接线
+            ctx.strokeStyle = "#333"; ctx.lineWidth = 1; 
+            const slopeFactor = SEAT_H / INNER_DEPTH;
+            const shiftX = offL * slopeFactor; const shiftY = offW * slopeFactor; 
+            
+            ctx.beginPath(); ctx.moveTo(seatOuterRightX - seatLen, seatInnerY); ctx.lineTo(seatOuterRightX - seatLen + shiftX, seatInnerY + shiftY); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(seatOuterRightX - seatLen, topSeatY); ctx.lineTo(seatOuterRightX - seatLen + shiftX, topSeatY + shiftY); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(seatOuterRightX - seatLen + shiftX, topSeatY + shiftY); ctx.lineTo(seatOuterRightX - seatLen + shiftX, seatInnerY + shiftY); 
+            ctx.lineTo(seatInnerRightX - rInner, seatInnerY + shiftY); ctx.stroke();
+
+            ctx.beginPath(); ctx.moveTo(seatOuterRightX - seatLen, seatInnerBotY); ctx.lineTo(seatOuterRightX - seatLen + shiftX, seatInnerBotY - shiftY); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(seatOuterRightX - seatLen, botSeatY); ctx.lineTo(seatOuterRightX - seatLen + shiftX, botSeatY - shiftY); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(seatOuterRightX - seatLen + shiftX, botSeatY - shiftY); ctx.lineTo(seatOuterRightX - seatLen + shiftX, seatInnerBotY - shiftY);
+            ctx.lineTo(seatInnerRightX - rInner, seatInnerBotY - shiftY); ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // 标注
+        drawDimLine(startX, curY - 50, drawL, d.target.l, 'H'); 
+        drawDimLine(startX - 50, curY, drawW, d.target.w, 'V'); 
+        if (d.cut.pos !== 'none') {
+            if (d.cut.pos === 'TL') { drawDimLine(startX, curY + cY + 10, cX, d.cut.x, 'H'); drawDimLine(startX + cX + 10, curY, cY, d.cut.y, 'V'); }
+            else if (d.cut.pos === 'BL') { drawDimLine(startX, curY + drawW - cY - 10, cX, d.cut.x, 'H'); drawDimLine(startX + cX + 10, curY + drawW - cY, cY, d.cut.y, 'V'); }
+        }
+        
+        drawRimLabel(startX + drawL, curY + drawW/2 + drawW/4, d.rims.right, 'right');
+        drawRimLabel(startX, curY + drawW/2 + drawW/4, d.rims.left, 'left');
+        drawRimLabel(startX + drawL/2 + drawL/4, curY, d.rims.top, 'top');
+        drawRimLabel(startX + drawL/2 + drawL/4, curY + drawW, d.rims.bottom, 'bottom');
+
+        drawNoSkirtLabel(startX + drawL/2, curY - 15, d.skirts.top, 'H');
+        drawNoSkirtLabel(startX + drawL/2, curY + drawW + 25, d.skirts.bottom, 'H');
+        drawNoSkirtLabel(startX - 20, curY + drawW/2, d.skirts.left, 'V');
+        drawNoSkirtLabel(startX + drawL + 20, curY + drawW/2, d.skirts.right, 'V');
+
+        curY += drawW + 100;
+
+        // === 2. 正视图 (Front View) ===
+        drawTitle("正视图 (Front View)", padX, curY);
+        curY += 40;
+        const drawH = d.target.h * DRAW_SCALE;
+        const depthH = INNER_DEPTH * DRAW_SCALE;
+
+        ctx.strokeStyle = "#333"; ctx.lineWidth = 1.5; ctx.setLineDash([]);
+        ctx.strokeRect(startX, curY, drawL, drawH);
+        drawDimLine(startX + drawL + 20, curY, drawH, d.target.h, 'V');
+
+        ctx.save(); ctx.setLineDash([5, 3]); ctx.strokeStyle = "#999";
+        const wallLeftX = startX + (d.rims.left * DRAW_SCALE);
+        const wallRightX = startX + drawL - (d.rims.right * DRAW_SCALE);
+        let minBotX = Math.min(...innerBotPoly.map(p => p.x));
+        let maxBotX = Math.max(...innerBotPoly.map(p => p.x));
+        ctx.beginPath(); ctx.moveTo(wallLeftX, curY); ctx.lineTo(minBotX, curY + depthH); ctx.lineTo(maxBotX, curY + depthH); ctx.lineTo(wallRightX, curY); ctx.stroke();
+        
+        if (d.seat.active) {
+            const seatH = SEAT_H * DRAW_SCALE;
+            const seatY = curY + depthH - seatH;
+            const seatLen = SEAT_LEN * DRAW_SCALE;
+            ctx.fillStyle = "#d32f2f"; ctx.setLineDash([]);
+            const slopeR = (maxBotX - wallRightX) / depthH;
+            const xAtSeatY = wallRightX + (seatY - curY) * slopeR;
+            
+            ctx.beginPath();
+            ctx.moveTo(maxBotX, curY + depthH);
+            ctx.lineTo(maxBotX - seatLen, curY + depthH);
+            ctx.lineTo(maxBotX - seatLen, seatY);
+            ctx.lineTo(xAtSeatY, seatY);
+            ctx.closePath(); ctx.fill();
+            
+            drawVerticalDim(maxBotX - seatLen - 10, seatY, seatH, "座高150");
+        }
+        ctx.restore();
+
+        drawInternalDim(startX + drawL/2, curY, depthH, 550, "深度");
+        drawInternalDim(startX + drawL/2, curY + depthH, d.floorGap * DRAW_SCALE, d.floorGap.toFixed(1), "离地");
+
+        curY += drawH + 100;
+
+        // === 3. 侧视图 (Side View) ===
+        drawTitle("侧视图 (Side View)", padX, curY);
+        curY += 40;
+        const sideStartX = (canvasVirtualWidth - drawW) / 2;
+        ctx.strokeStyle = "#333"; ctx.lineWidth = 1.5; ctx.setLineDash([]);
+        ctx.strokeRect(sideStartX, curY, drawW, drawH);
+        drawDimLine(sideStartX, curY + drawH + 20, drawW, d.target.w, 'H');
+
+        ctx.save(); ctx.setLineDash([5, 3]); ctx.strokeStyle = "#999";
+        const wallTopX = sideStartX + (d.rims.top * DRAW_SCALE);
+        const wallBotX = sideStartX + drawW - (d.rims.bottom * DRAW_SCALE);
+        const offWX = OFFSET_W * DRAW_SCALE;
+        ctx.beginPath(); ctx.moveTo(wallTopX, curY); ctx.lineTo(wallTopX + offWX, curY + depthH); ctx.lineTo(wallBotX - offWX, curY + depthH); ctx.lineTo(wallBotX, curY); ctx.stroke();
+        
+        if (d.seat.active) {
+            const seatH = SEAT_H * DRAW_SCALE;
+            const seatYTop = curY + depthH - seatH;
+            const seatPro = SEAT_PRO * DRAW_SCALE;
+            ctx.fillStyle = "#d32f2f"; ctx.setLineDash([]);
+            const xLeftWallAtSeatY = wallTopX + ( (seatYTop - curY)/depthH * offWX );
+            const xBotBaseLeft = wallTopX + offWX;
+            ctx.beginPath(); ctx.moveTo(xLeftWallAtSeatY, seatYTop); ctx.lineTo(xLeftWallAtSeatY + seatPro, seatYTop); ctx.lineTo(xBotBaseLeft + seatPro, curY + depthH); ctx.lineTo(xBotBaseLeft, curY + depthH); ctx.closePath(); ctx.fill();
+            const xRightWallAtSeatY = wallBotX - ( (seatYTop - curY)/depthH * offWX );
+            const xBotBaseRight = wallBotX - offWX;
+            ctx.beginPath(); ctx.moveTo(xRightWallAtSeatY, seatYTop); ctx.lineTo(xRightWallAtSeatY - seatPro, seatYTop); ctx.lineTo(xBotBaseRight - seatPro, curY + depthH); ctx.lineTo(xBotBaseRight, curY + depthH); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+
+        curY += drawH + 80;
+
+        // === 4. 座板详图 & 强制分页点 ===
+        // 【强制分页关键点】
+        // 记录当前 Y 坐标，这就是第一页的结束点。
+        pageSplitY = curY;
+        
+        // 为了让第二页内容好看，我们增加一点顶部留白 (视觉上的)
+        // 在 Canvas 上继续往下画，但在 PDF 切分时，这里就是第二页的开始
+        curY += 40; 
+
+        if (d.seat.active) {
+            drawTitle("座板详图 (Seat Board Detail) - 240x540mm", padX, curY);
+            curY += 40;
+            const bWidth = 240 * DRAW_SCALE; const bHeight = 540 * DRAW_SCALE;
+            const bStartX = (canvasVirtualWidth - bWidth) / 2;
+            ctx.save(); ctx.fillStyle = "rgba(0, 188, 212, 0.15)"; ctx.strokeStyle = "#00bcd4"; ctx.lineWidth = 1.5;
+            const rLeft = 3 * DRAW_SCALE; const rRight = 35 * DRAW_SCALE;
+            ctx.beginPath(); ctx.moveTo(bStartX + rLeft, curY); ctx.lineTo(bStartX + bWidth - rRight, curY); 
+            ctx.arcTo(bStartX + bWidth, curY, bStartX + bWidth, curY + rRight, rRight); 
+            ctx.lineTo(bStartX + bWidth, curY + bHeight - rRight); 
+            ctx.arcTo(bStartX + bWidth, curY + bHeight, bStartX + bWidth - rRight, curY + bHeight, rRight); 
+            ctx.lineTo(bStartX + rLeft, curY + bHeight); 
+            ctx.arcTo(bStartX, curY + bHeight, bStartX, curY + bHeight - rLeft, rLeft); 
+            ctx.lineTo(bStartX, curY + rLeft); 
+            ctx.arcTo(bStartX, curY, bStartX + rLeft, curY, rLeft); 
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            
+            const slotW = 10 * DRAW_SCALE; const slotH = 360 * DRAW_SCALE;
+            const slotX = bStartX + (bWidth - slotW) / 2; const slotY = curY + (bHeight - slotH) / 2;
+            const rSlot = 5 * DRAW_SCALE;
+            ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(slotX, slotY, slotW, slotH, rSlot); ctx.fill(); ctx.stroke();
+            
+            ctx.fillStyle = "#333";
+            drawDimLine(bStartX, curY - 10, bWidth, "240", 'H');
+            drawDimLine(bStartX + bWidth + 10, curY, bHeight, "540", 'V');
+            ctx.font = `12px 'Microsoft YaHei'`; ctx.fillText("R3 ", bStartX - 30, curY + 30); ctx.fillText("R35", bStartX + bWidth + 10, curY + 30);
+            
+            ctx.restore();
+            curY += bHeight + 60;
+        }
+
+        // === 5. 生产说明 ===
+        // 无论是否有卡座，说明文字都放在 Split Point 之后
+        
+        const skirtsArr = []; if(d.skirts.top) skirtsArr.push("上裙"); if(d.skirts.bottom) skirtsArr.push("下裙"); if(d.skirts.left) skirtsArr.push("左裙"); if(d.skirts.right) skirtsArr.push("右裙");
+        const skirtStr = skirtsArr.length > 0 ? skirtsArr.join("、") : "无裙板";
+        
+        ctx.fillStyle = "#333"; ctx.font = `bold ${FONT_SIZE_TITLE} 'Microsoft YaHei', sans-serif`; ctx.textAlign = "left";
+        const textX = padX; const lineHeight = 30;
+        ctx.fillText("【生产工艺说明单】", textX, curY); curY += 40;
+        ctx.font = `${FONT_SIZE_NOTE_BODY} 'Microsoft YaHei', sans-serif`;
+        const texts = [
+            `1. 选用模具: ${d.base.l}mm`,
+            `2. 裙板配置: ${skirtStr}`,
+            `3. 切角说明: ${d.cut.pos !== 'none' ? (d.cut.pos==='TL'?'左上角切角':'左下角切角') : '无切角'}`,
+            `4. L型壁厚: ${d.cut.pos !== 'none' ? d.cut.rim.toFixed(1) + 'mm' : 'N/A'}`,
+            `5. 选配功能: ${d.seat.active ? '含活动卡座 (座板240x540mm)' : '无'}`,
+            `6. 生成时间: ${new Date().toLocaleString()}`
+        ];
+        texts.forEach(line => { ctx.fillText(line, textX, curY); curY += lineHeight; });
+
+        lastDrawY = curY + 100;
+        ctx.restore();
+    }
+
+    window.app={};
+    window.app.exportPDF = function() {
+        const d = calculate(); if (!d) { alert("数据有误"); return; }
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const margin = 15; 
+        const printW = 210 - margin*2; 
+        const printH = 297 - margin*2; // A4 可用高度
+        
+        // 创建临时 Canvas 1：第一页 (三视图)
+        const c1 = document.createElement('canvas');
+        c1.width = canvas.width;
+        c1.height = pageSplitY * CTX_SCALE; // 截取到 pageSplitY
+        const ctx1 = c1.getContext('2d');
+        ctx1.fillStyle = "#FFFFFF"; ctx1.fillRect(0, 0, c1.width, c1.height);
+        ctx1.drawImage(canvas, 0, 0, canvas.width, pageSplitY * CTX_SCALE, 0, 0, c1.width, c1.height);
+        const imgData1 = c1.toDataURL('image/jpeg', 0.75);
+        const h1 = (c1.height / c1.width) * printW;
+        
+        // 添加第一页
+        pdf.addImage(imgData1, 'JPEG', margin, margin, printW, h1);
+        
+        // 创建临时 Canvas 2：第二页 (座板详图 + 说明)
+        const h2_pixels = (lastDrawY - pageSplitY) * CTX_SCALE;
+        if (h2_pixels > 0) {
+            pdf.addPage();
+            const c2 = document.createElement('canvas');
+            c2.width = canvas.width;
+            c2.height = h2_pixels;
+            const ctx2 = c2.getContext('2d');
+            ctx2.fillStyle = "#FFFFFF"; ctx2.fillRect(0, 0, c2.width, c2.height);
+            // 从 pageSplitY 开始截取
+            ctx2.drawImage(canvas, 0, pageSplitY * CTX_SCALE, canvas.width, h2_pixels, 0, 0, c2.width, c2.height);
+            
+            const imgData2 = c2.toDataURL('image/jpeg', 0.75);
+            const h2 = (c2.height / c2.width) * printW;
+            
+            // 添加第二页
+            pdf.addImage(imgData2, 'JPEG', margin, margin, printW, h2);
+        }
+        
+        pdf.save(`浴缸生产单_${ui.l.value}x${ui.w.value}.pdf`);
+    };
+
+    function getVec(p1, p2) { return {x: p2.x - p1.x, y: p2.y - p1.y}; }
+    function normalize(v) { const len = Math.sqrt(v.x*v.x + v.y*v.y); return {x: v.x/len, y: v.y/len}; }
+    function drawTangentConnectors(ctx, poly1, poly2, radii) { ctx.save(); ctx.strokeStyle = "#ddd"; ctx.lineWidth = 1; const len = poly1.length; for(let i=0; i<len; i++) { const r = radii[i]; const pPrev = poly1[(i + len - 1) % len]; const pCurr = poly1[i]; const pNext = poly1[(i + 1) % len]; const vIn = normalize(getVec(pPrev, pCurr)); const vOut = normalize(getVec(pCurr, pNext)); const t1_top = { x: pCurr.x - vIn.x * r, y: pCurr.y - vIn.y * r }; const t2_top = { x: pCurr.x + vOut.x * r, y: pCurr.y + vOut.y * r }; const bPrev = poly2[(i + len - 1) % len]; const bCurr = poly2[i]; const bNext = poly2[(i + 1) % len]; const b_vIn = normalize(getVec(bPrev, bCurr)); const b_vOut = normalize(getVec(bCurr, bNext)); const t1_bot = { x: bCurr.x - b_vIn.x * r, y: bCurr.y - b_vIn.y * r }; const t2_bot = { x: bCurr.x + b_vOut.x * r, y: bCurr.y + b_vOut.y * r }; ctx.beginPath(); ctx.moveTo(t1_top.x, t1_top.y); ctx.lineTo(t1_bot.x, t1_bot.y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(t2_top.x, t2_top.y); ctx.lineTo(t2_bot.x, t2_bot.y); ctx.stroke(); } ctx.restore(); }
+    function drawPolyWithSkirts(ctx, points, skirts, cutPos) { for (let i = 0; i < points.length; i++) { let p1 = points[i]; let p2 = points[(i + 1) % points.length]; let isTop = (Math.abs(p1.y - p2.y) < 1 && p1.y < points[2].y); let isBot = (Math.abs(p1.y - p2.y) < 1 && p1.y > points[0].y); let isLeft = (Math.abs(p1.x - p2.x) < 1 && p1.x < points[1].x); let isRight = (Math.abs(p1.x - p2.x) < 1 && p1.x > points[0].x); let hasSkirt = true; if (isTop) hasSkirt = skirts.top; else if (isBot) hasSkirt = skirts.bottom; else if (isLeft) hasSkirt = skirts.left; else if (isRight) hasSkirt = skirts.right; if (!isTop && !isBot && !isLeft && !isRight) hasSkirt = true; if(cutPos === 'TL' && (i===4 || i===5)) hasSkirt = true; if(cutPos === 'BL' && (i===3 || i===4)) hasSkirt = true; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); if( (cutPos === 'TL' && (i===4 || i===5)) || (cutPos === 'BL' && (i===3 || i===4)) ) { ctx.lineWidth = 1.5; ctx.strokeStyle = "#2196F3"; ctx.setLineDash([6, 4]); } else if (hasSkirt) { ctx.lineWidth = 3; ctx.strokeStyle = "#333"; ctx.setLineDash([]); } else { ctx.lineWidth = 1.5; ctx.strokeStyle = "#2196F3"; ctx.setLineDash([6, 4]); } ctx.stroke(); } }
+    function drawLPathMultiR(ctx, points, radii) { ctx.beginPath(); const len = points.length; for (let i = 0; i < len; i++) { const p0 = points[(i + len - 1) % len]; const p1 = points[i]; const p2 = points[(i + 1) % len]; let r = radii[i]; if (i === 0) ctx.moveTo((p0.x + p1.x)/2, (p0.y + p1.y)/2); ctx.arcTo(p1.x, p1.y, p2.x, p2.y, r); } ctx.closePath(); ctx.stroke(); }
+    function drawTitle(text, x, y) { ctx.fillStyle = "#333"; ctx.font = `bold ${FONT_SIZE_TITLE} 'Microsoft YaHei'`; ctx.textAlign="left"; ctx.fillText(text, x, y); }
+    function drawNoSkirtLabel(x, y, hasSkirt, dir) { if (hasSkirt) return; ctx.font = `${FONT_SIZE_LABEL} 'Microsoft YaHei'`; ctx.fillStyle = "#2196F3"; ctx.textAlign = "center"; if (dir === 'H') { ctx.fillText("无裙板", x, y); } else { ctx.save(); ctx.translate(x, y); ctx.rotate(-Math.PI/2); ctx.fillText("无裙板", 0, 0); ctx.restore(); } }
+    function drawDimLine(x, y, size, val, type) { const text = `${val}`; ctx.fillStyle = "#333"; ctx.strokeStyle = "#555"; ctx.font = `${FONT_SIZE_DIM} Arial`; ctx.textAlign = "center"; ctx.setLineDash([]); ctx.lineWidth = 1; ctx.beginPath(); if (type === 'H') { ctx.moveTo(x, y+2); ctx.lineTo(x, y-2); ctx.moveTo(x+size, y+2); ctx.lineTo(x+size, y-2); ctx.moveTo(x, y); ctx.lineTo(x+size, y); ctx.stroke(); ctx.fillText(text, x+size/2, y-5); } else { ctx.moveTo(x-2, y); ctx.lineTo(x+2, y); ctx.moveTo(x-2, y+size); ctx.lineTo(x+2, y+size); ctx.moveTo(x, y); ctx.lineTo(x, y+size); ctx.stroke(); ctx.save(); ctx.translate(x, y+size/2); ctx.rotate(-Math.PI/2); ctx.fillText(text, 0, -5); ctx.restore(); } }
+    function drawVerticalDim(x, yStart, h, label) { ctx.fillStyle = "#d32f2f"; ctx.strokeStyle = "#d32f2f"; ctx.font = `${FONT_SIZE_DIM} 'Microsoft YaHei'`; ctx.textAlign = "right"; ctx.setLineDash([]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, yStart); ctx.lineTo(x, yStart + h); ctx.moveTo(x-3, yStart); ctx.lineTo(x+3, yStart); ctx.moveTo(x-3, yStart + h); ctx.lineTo(x+3, yStart + h); ctx.stroke(); ctx.fillText(label, x - 10, yStart + h/2 + 3); }
+    function drawRimLabel(xOuter, yOuter, val, pos) {
+        if (typeof val !== 'number') return; const text = val.toFixed(1); ctx.font = `${FONT_SIZE_LABEL} 'Microsoft YaHei'`; ctx.fillStyle = "#d32f2f"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; const tickSize = 5; const arrowSize = 4; let xInner, yInner, textX, textY;
+        ctx.beginPath(); ctx.strokeStyle = "#d32f2f"; ctx.lineWidth = 1;
+        if (pos === 'right') { xInner = xOuter - val * DRAW_SCALE; yOuter = yOuter; ctx.moveTo(xInner, yOuter); ctx.lineTo(xOuter, yOuter); ctx.moveTo(xInner, yOuter-tickSize); ctx.lineTo(xInner, yOuter+tickSize); ctx.moveTo(xOuter, yOuter-tickSize); ctx.lineTo(xOuter, yOuter+tickSize); drawArrowHead(ctx, xInner, yOuter, 'left', arrowSize); drawArrowHead(ctx, xOuter, yOuter, 'right', arrowSize); textX = (xInner+xOuter)/2 + 30; textY = yOuter-15; }
+        else if (pos === 'left') { xInner = xOuter + val * DRAW_SCALE; yOuter = yOuter; ctx.moveTo(xOuter, yOuter); ctx.lineTo(xInner, yOuter); ctx.moveTo(xOuter, yOuter-tickSize); ctx.lineTo(xOuter, yOuter+tickSize); ctx.moveTo(xInner, yOuter-tickSize); ctx.lineTo(xInner, yOuter+tickSize); drawArrowHead(ctx, xOuter, yOuter, 'right', arrowSize); drawArrowHead(ctx, xInner, yOuter, 'left', arrowSize); textX = (xOuter+xInner)/2 - 25; textY = yOuter-15; }
+        else if (pos === 'top') { xInner = xOuter; yInner = yOuter + val * DRAW_SCALE; ctx.moveTo(xOuter, yOuter); ctx.lineTo(xInner, yInner); ctx.moveTo(xOuter-tickSize, yOuter); ctx.lineTo(xOuter+tickSize, yOuter); ctx.moveTo(xInner-tickSize, yInner); ctx.lineTo(xInner+tickSize, yInner); drawArrowHead(ctx, xOuter, yOuter, 'up', arrowSize); drawArrowHead(ctx, xInner, yInner, 'down', arrowSize); textX = xOuter; textY = (yOuter+yInner)/2 - 15; }
+        else if (pos === 'bottom') { xInner = xOuter; yInner = yOuter - val * DRAW_SCALE; ctx.moveTo(xInner, yInner); ctx.lineTo(xOuter, yOuter); ctx.moveTo(xInner-tickSize, yInner); ctx.lineTo(xInner+tickSize, yInner); ctx.moveTo(xOuter-tickSize, yOuter); ctx.lineTo(xOuter+tickSize, yOuter); drawArrowHead(ctx, xInner, yInner, 'down', arrowSize); drawArrowHead(ctx, xOuter, yOuter, 'up', arrowSize); textX = xInner; textY = (yInner+yOuter)/2 + 15; }
+        ctx.stroke(); const tw = ctx.measureText(text).width; ctx.fillStyle = "#fff"; ctx.fillRect(textX - tw/2 - 2, textY - 6, tw + 4, 12); ctx.fillStyle = "#d32f2f"; ctx.fillText(text, textX, textY);
+    }
+    function drawArrowHead(ctx, x, y, dir, size) { ctx.beginPath(); ctx.moveTo(x, y); if (dir === 'right') { ctx.lineTo(x-size, y-size/2); ctx.lineTo(x-size, y+size/2); } if (dir === 'left') { ctx.lineTo(x+size, y-size/2); ctx.lineTo(x+size, y+size/2); } if (dir === 'down') { ctx.lineTo(x-size/2, y-size); ctx.lineTo(x+size/2, y-size); } if (dir === 'up') { ctx.lineTo(x-size/2, y+size); ctx.lineTo(x+size/2, y+size); } ctx.closePath(); ctx.fillStyle = "#d32f2f"; ctx.fill(); }
+    function drawInternalDim(xCenter, yStart, h, val, label) { if (h <= 0) return; const xPos = xCenter + 20; ctx.strokeStyle = "#999"; ctx.fillStyle = "#999"; ctx.font = `${FONT_SIZE_DIM} 'Microsoft YaHei'`; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(xPos, yStart); ctx.lineTo(xPos, yStart + h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(xPos-5, yStart); ctx.lineTo(xPos+5, yStart); ctx.moveTo(xPos-5, yStart+h); ctx.lineTo(xPos+5, yStart+h); ctx.stroke(); ctx.fillText(`${label} ${val}`, xPos + 10, yStart + h/2 + 4); }
+
+    resetLengthMargins(); resetWidthMargins(); draw(); 
+})(window);
+</script>
+</body>
+</html>
